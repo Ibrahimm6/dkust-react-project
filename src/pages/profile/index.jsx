@@ -32,25 +32,10 @@ const splitName = (fullName = "") => {
   return { firstName: firstName || "", lastName: rest.join(" ") };
 };
 
-const mapOrderData = (order, lang = "en") => {
-  const statusEn =
-    typeof order.status === "string" ? order.status : order.status?.en || "";
-  return {
-    id: order.id,
-    orderNumber: order.orderNumber || "",
-    name:
-      getLocalizedText(order.product, lang) || `Product #${order.productId}`,
-    date: order.date || "",
-    price: order.amount ?? order.price ?? 0,
-    status: getLocalizedText(order.status, lang) || "Active",
-    isActive: statusEn.toLowerCase() === "active",
-  };
-};
-
 const ProfilePage = () => {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
-  const lang = i18n?.language || "en";
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === "ar" ? "ar" : "en";
 
   const [profile, setProfile] = useState(null);
   const [rawOrders, setRawOrders] = useState([]);
@@ -98,10 +83,26 @@ const ProfilePage = () => {
     return false;
   };
 
-  const orders = rawOrders.map((order) => mapOrderData(order, lang));
+  const orders = rawOrders.map((order) => {
+    const statusEn =
+      typeof order.status === "string" ? order.status : order.status?.en || "";
+    return {
+      id: order.id,
+      orderNumber: order.orderNumber || "",
+      name:
+        getLocalizedText(order.product, lang) || `Product #${order.productId}`,
+      date: order.date || "",
+      price: order.amount ?? order.price ?? 0,
+      status: getLocalizedText(order.status, lang) || t("profile.statusActive"),
+      isActive: statusEn.toLowerCase() === "active",
+    };
+  });
 
   return (
-    <AppTemplate pageTitle="Profile" path={PathConstants.PROFILE}>
+    <AppTemplate
+      pageTitle={t("profile.pageTitle")}
+      path={PathConstants.PROFILE}
+    >
       <PageWrapper>
         {loading || !profile ? (
           <ProfileSkeleton />

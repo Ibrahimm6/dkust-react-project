@@ -1,22 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import CustomButton from "../../../custom-button";
 import { DetailedCardWrapper, MobileProductBar } from "./styles";
 import PathConstants from "../../../../../routes/pathConstants";
 import { getProductBgColor } from "../../../../../helpers/product.helpers";
 import { addToCart } from "../../../../../store/cart/cartSlice";
 
-const defaultFeatures = [
-  "High-quality performance",
-  "24/7 technical support",
-  "Secure payment integration",
-  "Fast delivery and setup",
-];
-
 function DetailedProductCard({ product }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const { t } = useTranslation();
   const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
@@ -35,6 +30,13 @@ function DetailedProductCard({ product }) {
     navigate(PathConstants.CART);
   };
 
+  const defaultFeatures = [
+    t("products.defaultFeature1"),
+    t("products.defaultFeature2"),
+    t("products.defaultFeature3"),
+    t("products.defaultFeature4"),
+  ];
+
   const featuresToRender =
     Array.isArray(product.features) && product.features.length > 0
       ? product.features
@@ -44,7 +46,10 @@ function DetailedProductCard({ product }) {
     <>
       <DetailedCardWrapper
         className="container"
-        $bgColor={getProductBgColor(product.category, product.color)}
+        $bgColor={getProductBgColor(
+          product.categoryKey || product.category,
+          product.color,
+        )}
       >
         <div className="image-area">
           <i className="fas fa-cube product-icon"></i>
@@ -62,7 +67,7 @@ function DetailedProductCard({ product }) {
               <i className="fas fa-star"></i>
             </div>
             <span>
-              {product.rating} ({product.reviewsCount} reviews)
+              {product.rating} ({product.reviewsCount} {t("common.reviews")})
             </span>
           </div>
           <p className="description">{product.description}</p>
@@ -75,10 +80,10 @@ function DetailedProductCard({ product }) {
             ))}
           </ul>
           <div className="price-box">
-            ${product.price} <span>/mo</span>
+            ${product.price} <span>{t("common.perMonth")}</span>
           </div>
           <div className="quantity-control">
-            <span className="qty-label">Qty</span>
+            <span className="qty-label">{t("common.qty")}</span>
             <div className="controls">
               <button
                 type="button"
@@ -97,13 +102,17 @@ function DetailedProductCard({ product }) {
             <CustomButton
               title={
                 <>
-                  <i className="fas fa-shopping-cart"></i> Add to Cart
+                  <i className="fas fa-shopping-cart"></i>{" "}
+                  {t("common.addToCart")}
                 </>
               }
               onClickFunction={handleAddToCart}
               bgColor="#00a651"
             />
-            <CustomButton title="Buy Now" onClickFunction={handleBuyNow} />
+            <CustomButton
+              title={t("common.buyNow")}
+              onClickFunction={handleBuyNow}
+            />
           </div>
         </div>
       </DetailedCardWrapper>
@@ -111,7 +120,7 @@ function DetailedProductCard({ product }) {
       <MobileProductBar>
         <div className="mobile-price">
           <strong>${(product.price * quantity).toLocaleString()}</strong>
-          <span>/mo</span>
+          <span>{t("common.perMonth")}</span>
         </div>
         <button
           type="button"
@@ -119,7 +128,7 @@ function DetailedProductCard({ product }) {
           onClick={handleAddToCart}
         >
           <i className="fas fa-shopping-cart"></i>
-          <span>Add to Cart</span>
+          <span>{t("common.addToCart")}</span>
         </button>
       </MobileProductBar>
     </>

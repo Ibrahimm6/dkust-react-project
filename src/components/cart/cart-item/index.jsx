@@ -1,6 +1,7 @@
 import React from "react";
 import { FiBox, FiTrash2 } from "react-icons/fi";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { updateQuantity, removeFromCart } from "../../../store/cart/cartSlice";
 import {
   ItemCard,
@@ -21,10 +22,16 @@ import { getProductBgColor } from "../../../helpers/product.helpers";
 
 const CartItem = ({ item }) => {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
 
   return (
     <ItemCard>
-      <IconBox $bgColor={getProductBgColor(item.category, item.color)}>
+      <IconBox
+        $bgColor={getProductBgColor(
+          item.categoryKey || item.category,
+          item.color,
+        )}
+      >
         <FiBox size={28} />
       </IconBox>
       <ItemContent>
@@ -36,7 +43,7 @@ const CartItem = ({ item }) => {
           <DeleteButton
             type="button"
             onClick={() => dispatch(removeFromCart(item.id))}
-            aria-label="Remove item"
+            aria-label={t("cart.removeItem")}
           >
             <FiTrash2 size={15} />
           </DeleteButton>
@@ -47,7 +54,12 @@ const CartItem = ({ item }) => {
             <QtyBtn
               type="button"
               onClick={() =>
-                dispatch(updateQuantity({ productId: item.id, quantity: item.quantity - 1 }))
+                dispatch(
+                  updateQuantity({
+                    productId: item.id,
+                    quantity: item.quantity - 1,
+                  }),
+                )
               }
               disabled={item.quantity <= 1}
             >
@@ -57,7 +69,12 @@ const CartItem = ({ item }) => {
             <QtyBtn
               type="button"
               onClick={() =>
-                dispatch(updateQuantity({ productId: item.id, quantity: item.quantity + 1 }))
+                dispatch(
+                  updateQuantity({
+                    productId: item.id,
+                    quantity: item.quantity + 1,
+                  }),
+                )
               }
             >
               +
@@ -65,7 +82,7 @@ const CartItem = ({ item }) => {
           </QuantityControl>
           <ItemPrice>
             ${(item.price * item.quantity).toLocaleString()}
-            <span>/mo</span>
+            <span>{t("common.perMonth")}</span>
           </ItemPrice>
         </BottomRow>
       </ItemContent>

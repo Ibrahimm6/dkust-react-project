@@ -64,3 +64,50 @@ export const getContactSchema = (t) =>
     subject: Yup.string().required(t("validation.subjectRequired")),
     message: Yup.string().required(t("validation.messageRequired")),
   });
+
+export const getLoginSchema = (t) =>
+  Yup.object().shape({
+    email: Yup.string()
+      .email(t("validation.emailInvalid"))
+      .required(t("validation.emailRequired")),
+    password: Yup.string().required(t("validation.passwordRequired")),
+    rememberMe: Yup.boolean(),
+  });
+
+  export const getRegisterSchema = (t) =>
+  Yup.object().shape({
+    firstName: Yup.string().required(t("validation.firstNameRequired")),
+    lastName: Yup.string().required(t("validation.lastNameRequired")),
+    email: Yup.string()
+      .email(t("validation.emailInvalid"))
+      .required(t("validation.emailRequired")),
+    password: Yup.string()
+      .min(6, t("validation.passwordMin6"))
+      .required(t("validation.passwordRequired")),
+    confirmPassword: Yup.string()
+      .oneOf([Yup.ref("password"), null], t("validation.passwordsMustMatch"))
+      .required(t("validation.confirmPasswordRequired")),
+    agreeTerms: Yup.boolean().oneOf([true], t("validation.acceptTerms")),
+  });
+
+export const getRegisterProfileSchema = (t) =>
+  Yup.object().shape({
+    phone: Yup.string()
+      .trim()
+      .matches(/^[+\d\s()-]{7,20}$/, {
+        message: t("validation.invalidPhone"),
+        excludeEmptyString: true,
+      }),
+    location: Yup.string().trim().max(100, t("validation.locationMax")),
+    bio: Yup.string().trim().max(300, t("validation.bioMax")),
+  });
+
+export const getResetPasswordSchema = (t) =>
+  Yup.object().shape({
+    newPassword: Yup.string()
+      .min(6, t("validation.passwordMin6"))
+      .required(t("validation.newPasswordRequired")),
+    confirmPassword: Yup.string()
+      .oneOf([Yup.ref("newPassword"), null], t("validation.passwordsMustMatch"))
+      .required(t("validation.confirmPasswordRequired")),
+  });

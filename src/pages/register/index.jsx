@@ -1,7 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
-import { registerSchema, registerProfileSchema } from "../../validations";
+import { useTranslation } from "react-i18next";
+import {
+  getRegisterSchema,
+  getRegisterProfileSchema,
+} from "../../validations";
 import InputComponent from "../../components/common/input-component";
 import CustomButton from "../../components/common/custom-button";
 import AppTemplate from "../../components/app-template";
@@ -23,23 +27,33 @@ const STEP_1_FIELDS = [
 
 const calculateStrength = (password) => {
   let score = 0;
-  if (!password) return { score: 0, label: "" };
+  if (!password) return { score: 0, labelKey: "" };
   if (password.length >= 6) score += 1;
   if (/[A-Z]/.test(password) || /[a-z]/.test(password)) score += 1;
   if (/[0-9]/.test(password)) score += 1;
   if (/[\W_]/.test(password)) score += 1;
 
-  if (score <= 1) return { score: 1, label: "Weak", color: "#ef4444" };
-  if (score === 2) return { score: 2, label: "Fair", color: "#f97316" };
-  if (score === 3) return { score: 3, label: "Good", color: "#eab308" };
-  return { score: 4, label: "Strong", color: "#22c55e" };
+  if (score <= 1) return { score: 1, labelKey: "auth.weak", color: "#ef4444" };
+  if (score === 2) return { score: 2, labelKey: "auth.fair", color: "#f97316" };
+  if (score === 3) return { score: 3, labelKey: "auth.good", color: "#eab308" };
+  return { score: 4, labelKey: "auth.strong", color: "#22c55e" };
 };
 
 const Register = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [apiError, setApiError] = useState("");
+  const [errorState, setErrorState] = useState({
+    hasError: false,
+    message: "",
+  });
+
+  const validationSchema = useMemo(
+    () =>
+      step === 1 ? getRegisterSchema(t) : getRegisterProfileSchema(t),
+    [step, t],
+  );
 
   const formik = useFormik({
     initialValues: {
@@ -53,7 +67,7 @@ const Register = () => {
       location: "",
       bio: "",
     },
-    validationSchema: step === 1 ? registerSchema : registerProfileSchema,
+    validationSchema,
     onSubmit: async (values) => {
       if (step === 1) {
         await handleNextStep();
@@ -61,7 +75,7 @@ const Register = () => {
       }
 
       setLoading(true);
-      setApiError("");
+      setErrorState({ hasError: false, message: "" });
 
       const firstName = values.firstName.trim();
       const lastName = values.lastName.trim();
@@ -91,10 +105,10 @@ const Register = () => {
         }
         navigate(PathConstants.VERIFY, { state: { email } });
       } else {
-        setApiError(
-          response.data?.message ||
-            "Registration failed. Please check your details and try again.",
-        );
+        setErrorState({
+          hasError: true,
+          message: response.data?.message || "",
+        });
       }
     },
   });
@@ -114,32 +128,42 @@ const Register = () => {
       return;
     }
 
-    setApiError("");
+    setErrorState({ hasError: false, message: "" });
     setStep(2);
   };
 
   const handlePrevStep = () => {
     if (loading) return;
-    setApiError("");
+    setErrorState({ hasError: false, message: "" });
     setStep(1);
   };
 
   const strength = calculateStrength(formik.values.password);
+  const alertMessage = errorState.hasError
+    ? errorState.message || t("auth.registerError")
+    : "";
 
   return (
-    <AppTemplate pageTitle="Create Account" path={PathConstants.REGISTER}>
+    <AppTemplate
+      pageTitle={t("auth.createAccount")}
+      path={PathConstants.REGISTER}
+    >
       <AuthCard
-        title={step === 1 ? "Create Account" : "Complete Your Profile"}
+        title={
+          step === 1
+            ? t("auth.createAccount")
+            : t("auth.completeProfileTitle")
+        }
         description={
           step === 1
-            ? "Join DKUST today — it's free"
-            : "Add a few extra details (optional) to personalize your profile"
+            ? t("auth.registerSubtitle")
+            : t("auth.completeProfileSubtitle")
         }
-        alertMessage={apiError}
+        alertMessage={alertMessage}
         maxWidth="500px"
         showSocial={step === 1}
-        footerText="Already have an account?"
-        footerLinkText="Sign In"
+        footerText={t("auth.haveAccount")}
+        footerLinkText={t("nav.login")}
         footerLinkTo={PathConstants.LOGIN}
       >
         <RegisterFormStyles onSubmit={formik.handleSubmit}>
@@ -148,22 +172,22 @@ const Register = () => {
               <div className="name-row">
                 <InputComponent
                   name="firstName"
-                  fieldLabel="First Name"
+                  fieldLabel={t("auth.firstName")}
                   value={formik.values.firstName}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  placeholder="John"
+                  placeholder={t("auth.firstNamePlaceholder")}
                   type="text"
                   error={formik.errors.firstName}
                   touched={formik.touched.firstName}
                 />
                 <InputComponent
                   name="lastName"
-                  fieldLabel="Last Name"
+                  fieldLabel={t("auth.lastName")}
                   value={formik.values.lastName}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  placeholder="Doe"
+                  placeholder={t("auth.lastNamePlaceholder")}
                   type="text"
                   error={formik.errors.lastName}
                   touched={formik.touched.lastName}
@@ -172,7 +196,7 @@ const Register = () => {
 
               <InputComponent
                 name="email"
-                fieldLabel="Email Address"
+                fieldLabel={t("auth.emailLabel")}
                 value={formik.values.email}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -184,11 +208,11 @@ const Register = () => {
 
               <InputComponent
                 name="password"
-                fieldLabel="Password"
+                fieldLabel={t("auth.passwordLabel")}
                 value={formik.values.password}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                placeholder="Min. 6 characters"
+                placeholder={t("auth.minChars")}
                 type="password"
                 error={formik.errors.password}
                 touched={formik.touched.password}
@@ -196,11 +220,11 @@ const Register = () => {
 
               <InputComponent
                 name="confirmPassword"
-                fieldLabel="Confirm Password"
+                fieldLabel={t("auth.confirmPassword")}
                 value={formik.values.confirmPassword}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                placeholder="Repeat your password"
+                placeholder={t("auth.repeatPassword")}
                 type="password"
                 error={formik.errors.confirmPassword}
                 touched={formik.touched.confirmPassword}
@@ -215,7 +239,9 @@ const Register = () => {
                         className="segment"
                         style={{
                           backgroundColor:
-                            strength.score >= level ? strength.color : "#e5e7eb",
+                            strength.score >= level
+                              ? strength.color
+                              : "#e5e7eb",
                         }}
                       />
                     ))}
@@ -224,7 +250,7 @@ const Register = () => {
                     className="strength-label"
                     style={{ color: strength.color }}
                   >
-                    {strength.label}
+                    {strength.labelKey ? t(strength.labelKey) : ""}
                   </div>
                 </>
               )}
@@ -239,9 +265,10 @@ const Register = () => {
                   onBlur={formik.handleBlur}
                 />
                 <label htmlFor="agreeTerms">
-                  I agree to the{" "}
-                  <span className="green-text">Terms of Service</span> and{" "}
-                  <span className="green-text">Privacy Policy</span>
+                  {t("auth.agreePrefix")}{" "}
+                  <span className="green-text">{t("auth.terms")}</span>{" "}
+                  {t("auth.and")}{" "}
+                  <span className="green-text">{t("auth.privacy")}</span>
                 </label>
                 {formik.touched.agreeTerms && formik.errors.agreeTerms && (
                   <div className="terms-error">{formik.errors.agreeTerms}</div>
@@ -252,14 +279,14 @@ const Register = () => {
                 type="button"
                 onClickFunction={handleNextStep}
                 bgColor="#00a651"
-                title="CONTINUE"
+                title={t("auth.continueBtn")}
               />
             </>
           ) : (
             <>
               <InputComponent
                 name="phone"
-                fieldLabel="Phone Number"
+                fieldLabel={t("auth.phoneNumber")}
                 value={formik.values.phone}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -271,11 +298,11 @@ const Register = () => {
 
               <InputComponent
                 name="location"
-                fieldLabel="Location"
+                fieldLabel={t("profile.location")}
                 value={formik.values.location}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                placeholder="City, Country"
+                placeholder={t("auth.locationPlaceholder")}
                 type="text"
                 error={formik.errors.location}
                 touched={formik.touched.location}
@@ -283,11 +310,11 @@ const Register = () => {
 
               <InputComponent
                 name="bio"
-                fieldLabel="Bio"
+                fieldLabel={t("profile.bio")}
                 value={formik.values.bio}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                placeholder="Tell us a little about yourself..."
+                placeholder={t("auth.bioPlaceholder")}
                 type="textarea"
                 error={formik.errors.bio}
                 touched={formik.touched.bio}
@@ -298,7 +325,7 @@ const Register = () => {
                   type="button"
                   disabled={loading}
                   onClickFunction={handlePrevStep}
-                  title="BACK"
+                  title={t("auth.backBtn")}
                 />
                 <CustomButton
                   type="submit"
@@ -312,10 +339,10 @@ const Register = () => {
                           role="status"
                           aria-hidden="true"
                         ></span>
-                        <span>Creating Account...</span>
+                        <span>{t("auth.creatingAccount")}</span>
                       </>
                     ) : (
-                      "CREATE ACCOUNT"
+                      t("auth.createAccountBtn")
                     )
                   }
                 />
@@ -326,14 +353,14 @@ const Register = () => {
           <div
             className="step-dots"
             role="tablist"
-            aria-label="Registration steps"
+            aria-label={t("auth.stepsAria")}
           >
             <button
               type="button"
               className={`dot ${step === 1 ? "active" : ""}`}
               onClick={handlePrevStep}
               disabled={loading}
-              aria-label="Step 1: Account details"
+              aria-label={t("auth.step1Aria")}
               aria-current={step === 1 ? "step" : undefined}
             />
             <button
@@ -341,7 +368,7 @@ const Register = () => {
               className={`dot ${step === 2 ? "active" : ""}`}
               onClick={() => step === 1 && handleNextStep()}
               disabled={loading}
-              aria-label="Step 2: Profile details"
+              aria-label={t("auth.step2Aria")}
               aria-current={step === 2 ? "step" : undefined}
             />
           </div>

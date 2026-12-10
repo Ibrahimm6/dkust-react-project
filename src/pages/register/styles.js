@@ -54,7 +54,7 @@ export const RegisterFormStyles = styled.form`
     .terms-error {
       position: absolute;
       top: calc(100% + 2px);
-      left: 0;
+      inset-inline-start: 0;
       color: #ef4444;
       font-size: 11px;
       line-height: 1.2;

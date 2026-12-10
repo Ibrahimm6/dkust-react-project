@@ -103,9 +103,14 @@
     "detailsPageTitle": "تفاصيل المنتج",
     "notFoundTitle": "المنتج غير موجود!",
     "notFoundDesc": "المنتج الذي تبحث عنه غير موجود أو تمت إزالته.",
-    "relatedTitle": "منتجات ذات صلة"
+    "relatedTitle": "منتجات ذات صلة",
+    "defaultFeature1": "أداء عالي الجودة",
+    "defaultFeature2": "دعم فني على مدار الساعة",
+    "defaultFeature3": "تكامل دفع آمن",
+    "defaultFeature4": "تسليم وإعداد سريع"
   },
   "cart": {
+    "removeItem": "إزالة العنصر",
     "pageTitle": "سلة المشتريات",
     "heroTitle": "سلة المشتريات",
     "emptySubtitle": "سلتك فارغة حالياً",
@@ -165,7 +170,9 @@
     "passwordSuccess": "تم تحديث كلمة المرور بنجاح",
     "quickActionsTitle": "إجراءات سريعة",
     "viewCart": "عرض السلة",
-    "takeQuiz": "ابدأ الاختبار"
+    "takeQuiz": "ابدأ الاختبار",
+    "passwordError": "تعذر تحديث كلمة المرور",
+    "statusActive": "نشط"
   },
   "auth": {
     "welcomeBack": "مرحباً بعودتك",
@@ -223,7 +230,29 @@
     "resetNewTitle": "أدخل كلمة المرور الجديدة",
     "resetNewDesc": "يرجى إدخال وتأكيد كلمة المرور الجديدة أدناه.",
     "resetBtn": "تغيير كلمة المرور",
-    "resetting": "جاري التغيير..."
+    "resetting": "جاري التغيير...",
+    "completeProfileTitle": "أكمل ملفك الشخصي",
+"completeProfileSubtitle": "أضف بعض التفاصيل الإضافية (اختياري) لتخصيص ملفك الشخصي",
+"firstNamePlaceholder": "أحمد",
+"lastNamePlaceholder": "العلي",
+"phoneNumber": "رقم الهاتف",
+"locationPlaceholder": "المدينة، الدولة",
+"bioPlaceholder": "أخبرنا قليلاً عن نفسك...",
+"continueBtn": "متابعة",
+"backBtn": "رجوع",
+"stepsAria": "خطوات إنشاء الحساب",
+"step1Aria": "الخطوة 1: بيانات الحساب",
+"step2Aria": "الخطوة 2: تفاصيل الملف الشخصي",
+"enterEmailError": "يرجى إدخال بريدك الإلكتروني.",
+"enterCodeError": "يرجى إدخال رمز التحقق المكوّن من 6 أرقام بالكامل.",
+"invalidCodeError": "رمز التحقق غير صالح أو منتهي الصلاحية.",
+"enterEmailFirstError": "يرجى إدخال بريدك الإلكتروني أولاً.",
+"resendSuccess": "تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.",
+"resendError": "فشل إعادة إرسال الرمز. يرجى المحاولة مرة أخرى.",
+"sendCodeError": "فشل إرسال رمز التحقق. يرجى المحاولة مرة أخرى.",
+"newPasswordLabel": "كلمة المرور الجديدة",
+"resetSuccessDesc": "تم إعادة تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول إلى حسابك.",
+"resetError": "فشل إعادة تعيين كلمة المرور. يرجى المحاولة لاحقاً."
   },
   "services": {
     "pageTitle": "الخدمات",
@@ -266,7 +295,8 @@
     "greatJob": "عمل رائع!",
     "keepPracticing": "واصل التدريب!",
     "resultSummary": "لقد أجبت على {{score}} من أصل {{total}} أسئلة بشكل صحيح.",
-    "tryAgain": "حاول مجدداً"
+    "tryAgain": "حاول مجدداً",
+    "questionPrefix": "س"
   },
   "contact": {
     "pageTitle": "تواصل معنا",
@@ -292,6 +322,17 @@
     "emailInvalid": "البريد الإلكتروني غير صالح",
     "emailRequired": "البريد الإلكتروني مطلوب",
     "subjectRequired": "الموضوع مطلوب",
-    "messageRequired": "الرسالة مطلوبة"
+    "messageRequired": "الرسالة مطلوبة",
+    "passwordRequired": "كلمة المرور مطلوبة",
+    "firstNameRequired": "الاسم الأول مطلوب",
+"lastNameRequired": "الاسم الأخير مطلوب",
+"passwordMin6": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
+"passwordsMustMatch": "كلمتا المرور غير متطابقتين",
+"confirmPasswordRequired": "تأكيد كلمة المرور مطلوب",
+"acceptTerms": "يجب الموافقة على الشروط والأحكام",
+"invalidPhone": "رقم الهاتف غير صالح",
+"locationMax": "يجب ألا يتجاوز الموقع 100 حرف",
+"bioMax": "يجب ألا تتجاوز النبذة التعريفية 300 حرف",
+"newPasswordRequired": "كلمة المرور الجديدة مطلوبة"
   }
 }

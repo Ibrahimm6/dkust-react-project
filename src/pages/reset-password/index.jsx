@@ -1,34 +1,38 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
+import { useTranslation } from "react-i18next";
 import AppTemplate from "../../components/app-template";
 import CustomButton from "../../components/common/custom-button";
 import InputComponent from "../../components/common/input-component";
 import AuthCard from "../../components/common/AuthCard";
 import PathConstants from "../../routes/pathConstants";
 import { resetPassword } from "../../services/auth/auth.service";
-import { resetPasswordSchema } from "../../validations";
+import { getResetPasswordSchema } from "../../validations";
 
 const ResetPasswordPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [loading, setLoading] = useState(false);
-  const [statusMsg, setStatusMsg] = useState({ type: "", text: "" });
+  const [statusMsg, setStatusMsg] = useState({ type: "", key: "", text: "" });
   const [isReset, setIsReset] = useState(false);
 
   const email = location.state?.email || "";
   const code = location.state?.code || "";
+
+  const validationSchema = useMemo(() => getResetPasswordSchema(t), [t]);
 
   const formik = useFormik({
     initialValues: {
       newPassword: "",
       confirmPassword: "",
     },
-    validationSchema: resetPasswordSchema,
+    validationSchema,
     onSubmit: async (values) => {
       setLoading(true);
-      setStatusMsg({ type: "", text: "" });
+      setStatusMsg({ type: "", key: "", text: "" });
 
       const response = await resetPassword({
         email,
@@ -43,32 +47,38 @@ const ResetPasswordPage = () => {
       } else {
         setStatusMsg({
           type: "danger",
-          text:
-            response.data?.message ||
-            "Failed to reset password. Please try again later.",
+          key: "auth.resetError",
+          text: response.data?.message || "",
         });
       }
     },
   });
 
+  const alertMessage = !isReset
+    ? statusMsg.text || (statusMsg.key ? t(statusMsg.key) : "")
+    : "";
+
   return (
-    <AppTemplate pageTitle="Reset Password" path={PathConstants.RESET_PASSWORD}>
+    <AppTemplate
+      pageTitle={t("auth.resetPageTitle")}
+      path={PathConstants.RESET_PASSWORD}
+    >
       <AuthCard
         icon={isReset ? <i className="fas fa-check"></i> : null}
-        title={isReset ? "Password Reset Successfully!" : "Enter Your New Password"}
-        description={
-          isReset
-            ? "Your password has been reset successfully. You can now sign in to your account."
-            : "Please enter and confirm your new password below."
+        title={
+          isReset ? t("auth.resetSuccessTitle") : t("auth.resetNewTitle")
         }
-        alertMessage={!isReset ? statusMsg.text : ""}
+        description={
+          isReset ? t("auth.resetSuccessDesc") : t("auth.resetNewDesc")
+        }
+        alertMessage={alertMessage}
         alertType={statusMsg.type}
-        backLinkText="Back to Login"
+        backLinkText={t("auth.backToLogin")}
         backLinkTo={PathConstants.LOGIN}
       >
         {isReset ? (
           <CustomButton
-            title="Go to Login"
+            title={t("auth.goToLogin")}
             onClickFunction={() => navigate(PathConstants.LOGIN)}
             bgColor="#00a651"
           />
@@ -76,11 +86,11 @@ const ResetPasswordPage = () => {
           <form onSubmit={formik.handleSubmit}>
             <InputComponent
               name="newPassword"
-              fieldLabel="New Password"
+              fieldLabel={t("auth.newPasswordLabel")}
               value={formik.values.newPassword}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
-              placeholder="Min. 6 characters"
+              placeholder={t("auth.minChars")}
               type="password"
               error={formik.errors.newPassword}
               touched={formik.touched.newPassword}
@@ -88,11 +98,11 @@ const ResetPasswordPage = () => {
 
             <InputComponent
               name="confirmPassword"
-              fieldLabel="Confirm Password"
+              fieldLabel={t("auth.confirmPassword")}
               value={formik.values.confirmPassword}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
-              placeholder="Repeat your password"
+              placeholder={t("auth.repeatPassword")}
               type="password"
               error={formik.errors.confirmPassword}
               touched={formik.touched.confirmPassword}
@@ -101,7 +111,6 @@ const ResetPasswordPage = () => {
             <CustomButton
               type="submit"
               disabled={loading}
-              onClickFunction={formik.handleSubmit}
               bgColor="#00a651"
               title={
                 loading ? (
@@ -111,10 +120,10 @@ const ResetPasswordPage = () => {
                       role="status"
                       aria-hidden="true"
                     ></span>
-                    <span>Resetting...</span>
+                    <span>{t("auth.resetting")}</span>
                   </>
                 ) : (
-                  "Reset Password"
+                  t("auth.resetBtn")
                 )
               }
             />

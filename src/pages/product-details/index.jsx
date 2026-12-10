@@ -16,8 +16,8 @@ import { ProductDetailsWrapper } from "./styles";
 
 const ProductDetails = () => {
   const { id } = useParams();
-  const { i18n } = useTranslation();
-  const lang = i18n.language || "en";
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === "ar" ? "ar" : "en";
 
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
@@ -61,7 +61,7 @@ const ProductDetails = () => {
 
   return (
     <AppTemplate
-      pageTitle={product ? product.name : "Product Details"}
+      pageTitle={product ? product.name : t("products.detailsPageTitle")}
       path={PathConstants.PRODUCT_DETAILS}
     >
       <ProductDetailsWrapper>
@@ -69,23 +69,25 @@ const ProductDetails = () => {
           <ProductDetailsSkeleton />
         ) : !product ? (
           <div className="container not-found-box">
-            <h2>Product not found!</h2>
-            <p>The product you are looking for does not exist or was removed.</p>
+            <h2>{t("products.notFoundTitle")}</h2>
+            <p>{t("products.notFoundDesc")}</p>
             <Link to={PathConstants.PRODUCTS} className="back-link">
-              <i className="fas fa-chevron-left"></i> Back to Products
+              <i className="fas fa-chevron-left"></i>{" "}
+              {t("common.backToProducts")}
             </Link>
           </div>
         ) : (
           <>
             <div className="container breadcrumb-nav">
-              <Link to={PathConstants.HOME}>Home</Link> /{" "}
-              <Link to={PathConstants.PRODUCTS}>Products</Link> /{" "}
+              <Link to={PathConstants.HOME}>{t("nav.home")}</Link> /{" "}
+              <Link to={PathConstants.PRODUCTS}>{t("nav.products")}</Link> /{" "}
               <span className="current">{product.name}</span>
             </div>
 
             <div className="container">
               <Link to={PathConstants.PRODUCTS} className="back-link">
-                <i className="fas fa-chevron-left"></i> Back to Products
+                <i className="fas fa-chevron-left"></i>{" "}
+                {t("common.backToProducts")}
               </Link>
             </div>
 
@@ -93,7 +95,7 @@ const ProductDetails = () => {
 
             {relatedProducts.length > 0 && (
               <section className="container related-section">
-                <h2 className="related-title">Related Products</h2>
+                <h2 className="related-title">{t("products.relatedTitle")}</h2>
                 <ProductsSwiper
                   products={relatedProducts}
                   cardVariant="compact"

@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useFormik } from "formik";
-import { loginSchema } from "../../validations";
+import { useTranslation } from "react-i18next";
+import { getLoginSchema } from "../../validations";
 import InputComponent from "../../components/common/input-component";
 import CustomButton from "../../components/common/custom-button";
 import AppTemplate from "../../components/app-template";
@@ -13,18 +14,23 @@ import { LoginFormStyles } from "./styles";
 const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
-  const [apiError, setApiError] = useState("");
+  const [errorState, setErrorState] = useState({
+    hasError: false,
+    message: "",
+  });
   const { login } = useAuth();
 
   const from = location.state?.from || PathConstants.HOME;
+  const validationSchema = useMemo(() => getLoginSchema(t), [t]);
 
   const formik = useFormik({
     initialValues: { email: "", password: "", rememberMe: false },
-    validationSchema: loginSchema,
+    validationSchema,
     onSubmit: async (values) => {
       setLoading(true);
-      setApiError("");
+      setErrorState({ hasError: false, message: "" });
 
       const response = await login({
         email: values.email,
@@ -38,29 +44,33 @@ const LoginPage = () => {
       } else if (response?.data?.requiresEmailVerification) {
         navigate(PathConstants.VERIFY, { state: { email: values.email } });
       } else {
-        setApiError(
-          response.data?.message ||
-            "Invalid email or password. Please try again.",
-        );
+        setErrorState({
+          hasError: true,
+          message: response.data?.message || "",
+        });
       }
     },
   });
 
+  const alertMessage = errorState.hasError
+    ? errorState.message || t("auth.loginError")
+    : "";
+
   return (
-    <AppTemplate pageTitle="Login" path={PathConstants.LOGIN}>
+    <AppTemplate pageTitle={t("nav.login")} path={PathConstants.LOGIN}>
       <AuthCard
-        title="Welcome Back"
-        description="Sign in to your DKUST account"
-        alertMessage={apiError}
+        title={t("auth.welcomeBack")}
+        description={t("auth.loginSubtitle")}
+        alertMessage={alertMessage}
         showSocial
-        footerText="Don't have an account?"
-        footerLinkText="Sign up"
+        footerText={t("auth.noAccount")}
+        footerLinkText={t("auth.signUp")}
         footerLinkTo={PathConstants.REGISTER}
       >
         <LoginFormStyles onSubmit={formik.handleSubmit}>
           <InputComponent
             name="email"
-            fieldLabel="Email Address"
+            fieldLabel={t("auth.emailLabel")}
             value={formik.values.email}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
@@ -71,16 +81,18 @@ const LoginPage = () => {
           />
 
           <div className="forgot-row">
-            <Link to={PathConstants.FORGOT_PASSWORD}>Forgot password?</Link>
+            <Link to={PathConstants.FORGOT_PASSWORD}>
+              {t("auth.forgotPassword")}
+            </Link>
           </div>
 
           <InputComponent
             name="password"
-            fieldLabel="Password"
+            fieldLabel={t("auth.passwordLabel")}
             value={formik.values.password}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            placeholder="Enter your password"
+            placeholder={t("auth.passwordPlaceholder")}
             type="password"
             error={formik.errors.password}
             touched={formik.touched.password}
@@ -94,13 +106,12 @@ const LoginPage = () => {
               checked={formik.values.rememberMe}
               onChange={formik.handleChange}
             />
-            <label htmlFor="rememberMe">Remember me</label>
+            <label htmlFor="rememberMe">{t("auth.rememberMe")}</label>
           </div>
 
           <CustomButton
             type="submit"
             disabled={loading}
-            onClickFunction={formik.handleSubmit}
             bgColor="#00a651"
             title={
               loading ? (
@@ -110,10 +121,10 @@ const LoginPage = () => {
                     role="status"
                     aria-hidden="true"
                   ></span>
-                  <span>Signing in...</span>
+                  <span>{t("auth.signingIn")}</span>
                 </>
               ) : (
-                "SIGN IN"
+                t("auth.signInBtn")
               )
             }
           />

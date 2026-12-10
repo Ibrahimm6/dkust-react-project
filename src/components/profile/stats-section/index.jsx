@@ -1,6 +1,7 @@
 import React from "react";
 import { FiShoppingCart, FiHeart, FiPackage, FiBell } from "react-icons/fi";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { selectCartCount } from "../../../store/cart/cartSelectors";
 import { selectWishlistCount } from "../../../store/wishlist/wishlistSelectors";
 import {
@@ -13,13 +14,14 @@ import {
 } from "./styles";
 
 const ProfileStats = ({ ordersCount = 0 }) => {
+  const { t } = useTranslation();
   const cartCount = useSelector(selectCartCount);
   const wishlistCount = useSelector(selectWishlistCount);
 
   const statsData = [
     {
       id: 1,
-      label: "Cart Items",
+      label: t("profile.statCart"),
       value: cartCount,
       icon: <FiShoppingCart size={18} />,
       bg: "#eff6ff",
@@ -27,7 +29,7 @@ const ProfileStats = ({ ordersCount = 0 }) => {
     },
     {
       id: 2,
-      label: "Favorites",
+      label: t("profile.statFavorites"),
       value: wishlistCount,
       icon: <FiHeart size={18} />,
       bg: "#fff1f2",
@@ -35,7 +37,7 @@ const ProfileStats = ({ ordersCount = 0 }) => {
     },
     {
       id: 3,
-      label: "Orders",
+      label: t("profile.statOrders"),
       value: ordersCount,
       icon: <FiPackage size={18} />,
       bg: "#f0fdf4",
@@ -43,7 +45,7 @@ const ProfileStats = ({ ordersCount = 0 }) => {
     },
     {
       id: 4,
-      label: "Notifications",
+      label: t("profile.statNotifications"),
       value: 3,
       icon: <FiBell size={18} />,
       bg: "#fefce8",

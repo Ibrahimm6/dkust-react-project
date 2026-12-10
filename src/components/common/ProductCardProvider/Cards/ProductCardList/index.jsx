@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import {
   ListCard,
   ListImageArea,
@@ -21,8 +22,6 @@ import CustomButton from "../../../custom-button";
 import { FiShoppingCart, FiHeart } from "react-icons/fi";
 import { FaHeart } from "react-icons/fa";
 import { getProductBgColor } from "../../../../../helpers/product.helpers";
-
-// Redux Imports
 import { addToCart } from "../../../../../store/cart/cartSlice";
 import { toggleWishlistItem } from "../../../../../store/wishlist/wishlistSlice";
 import { selectIsInWishlist } from "../../../../../store/wishlist/wishlistSelectors";
@@ -30,11 +29,19 @@ import { selectIsInWishlist } from "../../../../../store/wishlist/wishlistSelect
 const ProductCardList = ({ product }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isFavorite = useSelector((state) => selectIsInWishlist(state, product.id));
+  const { t } = useTranslation();
+  const isFavorite = useSelector((state) =>
+    selectIsInWishlist(state, product.id),
+  );
 
   return (
     <ListCard>
-      <ListImageArea $bgColor={getProductBgColor(product.category, product.color)}>
+      <ListImageArea
+        $bgColor={getProductBgColor(
+          product.categoryKey || product.category,
+          product.color,
+        )}
+      >
         <i className="fas fa-cube"></i>
         <WishlistButton
           className={isFavorite ? "active" : ""}
@@ -54,7 +61,7 @@ const ProductCardList = ({ product }) => {
           </ListInfo>
           <ListPrice>
             ${product.price}
-            <span>/mo</span>
+            <span>{t("common.perMonth")}</span>
           </ListPrice>
         </ListTopRow>
         <ListDesc>{product.description}</ListDesc>
@@ -68,12 +75,12 @@ const ProductCardList = ({ product }) => {
               <i className="fas fa-star"></i>
             </div>
             <span className="reviews">
-              {product.rating} ({product.reviewsCount} reviews)
+              {product.rating} ({product.reviewsCount} {t("common.reviews")})
             </span>
           </RatingBox>
           <ActionButtons>
             <CustomButton
-              title="View Details"
+              title={t("common.viewDetails")}
               onClickFunction={() => navigate(`/products/${product.id}`)}
               bgColor="transparent"
               color="var(--color-text-gray)"
@@ -81,7 +88,7 @@ const ProductCardList = ({ product }) => {
             <CustomButton
               title={
                 <>
-                  <FiShoppingCart /> Add to Cart
+                  <FiShoppingCart /> {t("common.addToCart")}
                 </>
               }
               onClickFunction={() => dispatch(addToCart({ product }))}
