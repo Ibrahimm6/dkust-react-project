@@ -103,7 +103,11 @@
     "detailsPageTitle": "Product Details",
     "notFoundTitle": "Product not found!",
     "notFoundDesc": "The product you are looking for does not exist or was removed.",
-    "relatedTitle": "Related Products"
+    "relatedTitle": "Related Products",
+    "defaultFeature1": "High-quality performance",
+    "defaultFeature2": "24/7 technical support",
+    "defaultFeature3": "Secure payment integration",
+    "defaultFeature4": "Fast delivery and setup"
   },
   "cart": {
     "pageTitle": "Your Cart",
@@ -121,7 +125,8 @@
     "secureNote": "Secure checkout",
     "sessionError": "Unable to verify user session. Please sign in again.",
     "partialError": "Some items could not be ordered. Please try again.",
-    "checkoutError": "Checkout failed. Please try again."
+    "checkoutError": "Checkout failed. Please try again.",
+    "removeItem": "Remove item"
   },
   "wishlist": {
     "pageTitle": "My Favorites",
@@ -165,7 +170,9 @@
     "passwordSuccess": "Password updated successfully",
     "quickActionsTitle": "Quick Actions",
     "viewCart": "View Cart",
-    "takeQuiz": "Take Quiz"
+    "takeQuiz": "Take Quiz",
+    "passwordError": "Could not update password",
+    "statusActive": "Active"
   },
   "auth": {
     "welcomeBack": "Welcome Back",
@@ -223,7 +230,29 @@
     "resetNewTitle": "Enter Your New Password",
     "resetNewDesc": "Please enter and confirm your new password below.",
     "resetBtn": "Reset Password",
-    "resetting": "Resetting..."
+    "resetting": "Resetting...",
+    "completeProfileTitle": "Complete Your Profile",
+"completeProfileSubtitle": "Add a few extra details (optional) to personalize your profile",
+"firstNamePlaceholder": "John",
+"lastNamePlaceholder": "Doe",
+"phoneNumber": "Phone Number",
+"locationPlaceholder": "City, Country",
+"bioPlaceholder": "Tell us a little about yourself...",
+"continueBtn": "CONTINUE",
+"backBtn": "BACK",
+"stepsAria": "Registration steps",
+"step1Aria": "Step 1: Account details",
+"step2Aria": "Step 2: Profile details",
+"enterEmailError": "Please enter your email address.",
+"enterCodeError": "Please enter the complete 6-digit code.",
+"invalidCodeError": "Invalid or expired verification code.",
+"enterEmailFirstError": "Please enter your email address first.",
+"resendSuccess": "A new verification code has been sent to your email.",
+"resendError": "Failed to resend code. Please try again.",
+"sendCodeError": "Failed to send verification code. Please try again.",
+"newPasswordLabel": "New Password",
+"resetSuccessDesc": "Your password has been reset successfully. You can now sign in to your account.",
+"resetError": "Failed to reset password. Please try again later."
   },
   "services": {
     "pageTitle": "Services",
@@ -266,7 +295,8 @@
     "greatJob": "Great Job!",
     "keepPracticing": "Keep Practicing!",
     "resultSummary": "You answered {{score}} out of {{total}} questions correctly.",
-    "tryAgain": "TRY AGAIN"
+    "tryAgain": "TRY AGAIN",
+    "questionPrefix": "Q"
   },
   "contact": {
     "pageTitle": "Contact",
@@ -292,6 +322,17 @@
     "emailInvalid": "Invalid email address",
     "emailRequired": "Email is required",
     "subjectRequired": "Subject is required",
-    "messageRequired": "Message is required"
+    "messageRequired": "Message is required",
+    "passwordRequired": "Password is required",
+    "firstNameRequired": "First name is required",
+"lastNameRequired": "Last name is required",
+"passwordMin6": "Password must be at least 6 characters",
+"passwordsMustMatch": "Passwords must match",
+"confirmPasswordRequired": "Confirm password is required",
+"acceptTerms": "You must accept the terms and conditions",
+"invalidPhone": "Invalid phone number",
+"locationMax": "Location must be at most 100 characters",
+"bioMax": "Bio must be at most 300 characters",
+"newPasswordRequired": "New password is required"
   }
 }

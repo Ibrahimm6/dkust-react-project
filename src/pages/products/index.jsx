@@ -28,18 +28,18 @@ import {
 import { getProducts } from "../../services/products/products.service";
 import { mapProductData } from "../../helpers/product.helpers";
 
-const categories = [
-  "All",
-  "Software",
-  "AI",
-  "Hardware",
-  "Robotics",
-  "Security",
+const CATEGORIES = [
+  { key: "All", labelKey: "products.catAll" },
+  { key: "Software", labelKey: "products.catSoftware" },
+  { key: "AI", labelKey: "products.catAI" },
+  { key: "Hardware", labelKey: "products.catHardware" },
+  { key: "Robotics", labelKey: "products.catRobotics" },
+  { key: "Security", labelKey: "products.catSecurity" },
 ];
 
 const ProductsPage = () => {
-  const { i18n } = useTranslation();
-  const lang = i18n.language || "en";
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === "ar" ? "ar" : "en";
 
   const [viewMode, setViewMode] = useState("grid");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -68,7 +68,9 @@ const ProductsPage = () => {
   const filteredProducts = useMemo(() => {
     const filtered = data.filter(
       (product) =>
-        selectedCategory === "All" || product.category === selectedCategory,
+        selectedCategory === "All" ||
+        (product.categoryKey || product.category).toLowerCase() ===
+          selectedCategory.toLowerCase(),
     );
 
     if (sortOption === "price-asc") {
@@ -83,26 +85,26 @@ const ProductsPage = () => {
   }, [selectedCategory, sortOption, data]);
 
   return (
-    <AppTemplate pageTitle="Products" path={PathConstants.PRODUCTS}>
+    <AppTemplate
+      pageTitle={t("nav.products")}
+      path={PathConstants.PRODUCTS}
+    >
       <PageWrapper>
         <HeroSection>
-          <HeroTitle>Our Products</HeroTitle>
-          <HeroSubtitle>
-            Explore our range of software, AI tools, hardware kits, and robotics
-            solutions built for modern teams.
-          </HeroSubtitle>
+          <HeroTitle>{t("products.heroTitle")}</HeroTitle>
+          <HeroSubtitle>{t("products.heroSubtitle")}</HeroSubtitle>
         </HeroSection>
 
         <FilterSection>
           <FilterContainer className="container">
             <CategoriesWrapper>
-              {categories.map((category) => (
+              {CATEGORIES.map((category) => (
                 <CategoryButton
-                  key={category}
-                  $isActive={selectedCategory === category}
-                  onClick={() => setSelectedCategory(category)}
+                  key={category.key}
+                  $isActive={selectedCategory === category.key}
+                  onClick={() => setSelectedCategory(category.key)}
                 >
-                  {category}
+                  {t(category.labelKey)}
                 </CategoryButton>
               ))}
             </CategoriesWrapper>
@@ -112,10 +114,12 @@ const ProductsPage = () => {
                 value={sortOption}
                 onChange={(e) => setSortOption(e.target.value)}
               >
-                <option value="default">Sort: Default</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="rating">Top Rated</option>
+                <option value="default">{t("products.sortDefault")}</option>
+                <option value="price-asc">{t("products.sortPriceAsc")}</option>
+                <option value="price-desc">
+                  {t("products.sortPriceDesc")}
+                </option>
+                <option value="rating">{t("products.sortRating")}</option>
               </SortSelect>
 
               <ViewToggle>
@@ -138,7 +142,9 @@ const ProductsPage = () => {
 
         <ContentContainer className="container">
           {!loading && (
-            <ResultsText>{filteredProducts.length} products found</ResultsText>
+            <ResultsText>
+              {t("products.foundCount", { count: filteredProducts.length })}
+            </ResultsText>
           )}
 
           {loading ? (
@@ -157,7 +163,7 @@ const ProductsPage = () => {
             )
           ) : filteredProducts.length === 0 ? (
             <div style={{ textAlign: "center", padding: "40px", color: "#888" }}>
-              No products found.
+              {t("products.empty")}
             </div>
           ) : viewMode === "grid" ? (
             <ProductsGrid>

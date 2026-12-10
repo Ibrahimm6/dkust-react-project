@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiShield } from "react-icons/fi";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { selectCartItems } from "../../../store/cart/cartSelectors";
 import { clearCart } from "../../../store/cart/cartSlice";
 import { useAuth } from "../../../context/auth/useAuth";
@@ -34,11 +35,12 @@ import {
 const OrderSummary = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const { t } = useTranslation();
   const cart = useSelector(selectCartItems);
   const { user, isAuthenticated } = useAuth();
 
   const [checkingOut, setCheckingOut] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [errorKey, setErrorKey] = useState("");
 
   const subtotal = cart.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -60,7 +62,7 @@ const OrderSummary = () => {
     if (cart.length === 0) return;
 
     setCheckingOut(true);
-    setErrorMsg("");
+    setErrorKey("");
 
     try {
       let userId = user?.id;
@@ -71,7 +73,7 @@ const OrderSummary = () => {
 
       if (!userId) {
         setCheckingOut(false);
-        setErrorMsg("Unable to verify user session. Please sign in again.");
+        setErrorKey("cart.sessionError");
         return;
       }
 
@@ -113,10 +115,10 @@ const OrderSummary = () => {
         dispatch(clearCart());
         navigate(PathConstants.PROFILE);
       } else {
-        setErrorMsg("Some items could not be ordered. Please try again.");
+        setErrorKey("cart.partialError");
       }
     } catch (error) {
-      setErrorMsg("Checkout failed. Please try again.");
+      setErrorKey("cart.checkoutError");
     } finally {
       setCheckingOut(false);
     }
@@ -125,7 +127,7 @@ const OrderSummary = () => {
   return (
     <>
       <SummaryCard>
-        <SummaryTitle>Order Summary</SummaryTitle>
+        <SummaryTitle>{t("cart.summaryTitle")}</SummaryTitle>
         <ItemsBreakdown>
           {cart.map((item) => (
             <SummaryRow key={item.id}>
@@ -142,44 +144,44 @@ const OrderSummary = () => {
         <Divider />
 
         <SubtotalRow>
-          <span>Subtotal</span>
+          <span>{t("cart.subtotal")}</span>
           <strong>${subtotal.toLocaleString()}</strong>
         </SubtotalRow>
 
         <TaxRow>
-          <span>Tax (8%)</span>
+          <span>{t("cart.tax")}</span>
           <span>${tax.toFixed(2)}</span>
         </TaxRow>
 
         <Divider />
 
         <TotalRow>
-          <span>Total</span>
+          <span>{t("cart.total")}</span>
           <strong>${total.toFixed(2)}</strong>
         </TotalRow>
 
-        {errorMsg && <CheckoutError>{errorMsg}</CheckoutError>}
+        {errorKey && <CheckoutError>{t(errorKey)}</CheckoutError>}
 
         <CheckoutButton
           type="button"
           onClick={handleCheckout}
           disabled={checkingOut || cart.length === 0}
         >
-          {checkingOut ? "Processing..." : "Proceed to Checkout"}
+          {checkingOut ? t("cart.processing") : t("cart.checkoutBtn")}
         </CheckoutButton>
 
         <SecureNote>
           <FiShield size={13} />
-          <span>Secure checkout</span>
+          <span>{t("cart.secureNote")}</span>
         </SecureNote>
       </SummaryCard>
 
       {cart.length > 0 && (
         <MobileCheckoutBar>
-          {errorMsg && <CheckoutError>{errorMsg}</CheckoutError>}
+          {errorKey && <CheckoutError>{t(errorKey)}</CheckoutError>}
           <MobileBarRow>
             <MobileTotalGroup>
-              <MobileTotalLabel>Total</MobileTotalLabel>
+              <MobileTotalLabel>{t("cart.total")}</MobileTotalLabel>
               <MobileTotalValue>${total.toFixed(2)}</MobileTotalValue>
             </MobileTotalGroup>
             <MobileCheckoutButton
@@ -187,7 +189,7 @@ const OrderSummary = () => {
               onClick={handleCheckout}
               disabled={checkingOut || cart.length === 0}
             >
-              {checkingOut ? "Processing..." : "Proceed to Checkout"}
+              {checkingOut ? t("cart.processing") : t("cart.checkoutBtn")}
             </MobileCheckoutButton>
           </MobileBarRow>
         </MobileCheckoutBar>

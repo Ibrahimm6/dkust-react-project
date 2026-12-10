@@ -5,6 +5,7 @@ import {
   FiPackage,
   FiHelpCircle,
 } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
 import PathConstants from "../../../routes/pathConstants";
 import {
   SectionCard,
@@ -14,44 +15,46 @@ import {
   QuickActionButton,
 } from "./styles";
 
-const actions = [
+const ACTIONS = [
   {
     id: 1,
-    label: "View Cart",
+    labelKey: "profile.viewCart",
     path: PathConstants.CART,
     icon: <FiShoppingCart size={18} />,
   },
   {
     id: 2,
-    label: "Favorites",
+    labelKey: "nav.favorites",
     path: PathConstants.WISHLIST,
     icon: <FiHeart size={18} />,
   },
   {
     id: 3,
-    label: "Browse Products",
+    labelKey: "common.browseProducts",
     path: PathConstants.PRODUCTS,
     icon: <FiPackage size={18} />,
   },
   {
     id: 4,
-    label: "Take Quiz",
+    labelKey: "profile.takeQuiz",
     path: PathConstants.QUIZ,
     icon: <FiHelpCircle size={18} />,
   },
 ];
 
 const QuickActions = () => {
+  const { t } = useTranslation();
+
   return (
     <SectionCard>
       <CardHeader>
-        <CardTitle>Quick Actions</CardTitle>
+        <CardTitle>{t("profile.quickActionsTitle")}</CardTitle>
       </CardHeader>
       <QuickActionsGrid>
-        {actions.map((action) => (
+        {ACTIONS.map((action) => (
           <QuickActionButton key={action.id} to={action.path}>
             {action.icon}
-            <span>{action.label}</span>
+            <span>{t(action.labelKey)}</span>
           </QuickActionButton>
         ))}
       </QuickActionsGrid>

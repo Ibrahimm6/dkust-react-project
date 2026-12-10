@@ -24,8 +24,8 @@ import { getQuiz } from "../../services/quiz/quiz.service";
 
 const QuizPage = () => {
   const navigate = useNavigate();
-  const { i18n } = useTranslation();
-  const lang = i18n.language || "en";
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === "ar" ? "ar" : "en";
 
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -92,19 +92,17 @@ const QuizPage = () => {
   };
 
   return (
-    <AppTemplate pageTitle="Quiz" path={PathConstants.QUIZ}>
+    <AppTemplate pageTitle={t("quiz.pageTitle")} path={PathConstants.QUIZ}>
       <PageWrapper>
         <HeroSection>
-          <HeroTitle>Test Your Knowledge</HeroTitle>
-          <HeroSubtitle>
-            Answer the questions below and click Submit to check your score.
-          </HeroSubtitle>
+          <HeroTitle>{t("quiz.heroTitle")}</HeroTitle>
+          <HeroSubtitle>{t("quiz.heroSubtitle")}</HeroSubtitle>
           <ScoreBadge $isPassed={isSubmitted && score >= questions.length / 2}>
-            Score: {score} / {questions.length}
+            {t("quiz.score", { score, total: questions.length })}
           </ScoreBadge>
         </HeroSection>
         <ContentContainer>
-          <SectionTitle>Choose the Correct Answer</SectionTitle>
+          <SectionTitle>{t("quiz.chooseAnswer")}</SectionTitle>
 
           {loading ? (
             <>
@@ -114,7 +112,7 @@ const QuizPage = () => {
             </>
           ) : questions.length === 0 ? (
             <div style={{ textAlign: "center", padding: "40px", color: "#888" }}>
-              No questions found.
+              {t("quiz.empty")}
             </div>
           ) : (
             <>
@@ -131,29 +129,31 @@ const QuizPage = () => {
               {!isSubmitted ? (
                 <SubmitButtonWrapper>
                   <SubmitQuizButton type="button" onClick={handleSubmitQuiz}>
-                    SUBMIT QUIZ
+                    {t("quiz.submitBtn")}
                   </SubmitQuizButton>
                 </SubmitButtonWrapper>
               ) : (
                 <ResultCard $isPassed={score >= questions.length / 2}>
                   <h2>
                     {score >= questions.length / 2
-                      ? "Great Job!"
-                      : "Keep Practicing!"}
+                      ? t("quiz.greatJob")
+                      : t("quiz.keepPracticing")}
                   </h2>
                   <p>
-                    You answered {score} out of {questions.length} questions
-                    correctly.
+                    {t("quiz.resultSummary", {
+                      score,
+                      total: questions.length,
+                    })}
                   </p>
                   <ButtonsRow>
                     <button className="btn-primary" onClick={handleRestart}>
-                      TRY AGAIN
+                      {t("quiz.tryAgain")}
                     </button>
                     <button
                       className="btn-secondary"
                       onClick={() => navigate(PathConstants.HOME)}
                     >
-                      Back to Home
+                      {t("common.backToHome")}
                     </button>
                   </ButtonsRow>
                 </ResultCard>

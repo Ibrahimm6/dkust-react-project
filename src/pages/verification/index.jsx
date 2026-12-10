@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import AppTemplate from "../../components/app-template";
 import CustomButton from "../../components/common/custom-button";
 import AuthCard from "../../components/common/AuthCard";
@@ -13,13 +14,14 @@ import { VerificationContentStyles } from "./styles";
 const VerificationPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [email, setEmail] = useState(location.state?.email || "");
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [timer, setTimer] = useState(60);
-  const [statusMsg, setStatusMsg] = useState({ type: "", text: "" });
+  const [statusMsg, setStatusMsg] = useState({ type: "", key: "" });
   const [isVerified, setIsVerified] = useState(false);
   const fromFlow = location.state?.fromFlow || "register";
 
@@ -71,19 +73,16 @@ const VerificationPage = () => {
     const code = otp.join("");
 
     if (!email) {
-      setStatusMsg({ type: "danger", text: "Please enter your email address." });
+      setStatusMsg({ type: "danger", key: "auth.enterEmailError" });
       return;
     }
     if (code.length < 6) {
-      setStatusMsg({
-        type: "danger",
-        text: "Please enter the complete 6-digit code.",
-      });
+      setStatusMsg({ type: "danger", key: "auth.enterCodeError" });
       return;
     }
 
     setLoading(true);
-    setStatusMsg({ type: "", text: "" });
+    setStatusMsg({ type: "", key: "" });
 
     const response = await verifyEmailCode({ email, code });
     setLoading(false);
@@ -97,24 +96,18 @@ const VerificationPage = () => {
         setIsVerified(true);
       }
     } else {
-      setStatusMsg({
-        type: "danger",
-        text: "Invalid or expired verification code.",
-      });
+      setStatusMsg({ type: "danger", key: "auth.invalidCodeError" });
     }
   };
 
   const handleResend = async () => {
     if (!email) {
-      setStatusMsg({
-        type: "danger",
-        text: "Please enter your email address first.",
-      });
+      setStatusMsg({ type: "danger", key: "auth.enterEmailFirstError" });
       return;
     }
 
     setResendLoading(true);
-    setStatusMsg({ type: "", text: "" });
+    setStatusMsg({ type: "", key: "" });
 
     const response = await resendVerificationCode({ email });
     setResendLoading(false);
@@ -123,20 +116,19 @@ const VerificationPage = () => {
       setTimer(60);
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
-      setStatusMsg({
-        type: "success",
-        text: "A new verification code has been sent to your email.",
-      });
+      setStatusMsg({ type: "success", key: "auth.resendSuccess" });
     } else {
-      setStatusMsg({
-        type: "danger",
-        text: "Failed to resend code. Please try again.",
-      });
+      setStatusMsg({ type: "danger", key: "auth.resendError" });
     }
   };
 
+  const alertMessage = !isVerified && statusMsg.key ? t(statusMsg.key) : "";
+
   return (
-    <AppTemplate pageTitle="Verify Email" path={PathConstants.VERIFY}>
+    <AppTemplate
+      pageTitle={t("auth.verifyPageTitle")}
+      path={PathConstants.VERIFY}
+    >
       <AuthCard
         centered
         icon={
@@ -146,25 +138,37 @@ const VerificationPage = () => {
             }`}
           ></i>
         }
-        title={isVerified ? "Email Verified!" : "Verify Your Email"}
+        title={
+          isVerified
+            ? t("auth.emailVerifiedTitle")
+            : t("auth.verifyEmailTitle")
+        }
         description={
           isVerified ? (
-            "Your account has been verified successfully. You can now sign in to your account."
+            t("auth.emailVerifiedDesc")
           ) : (
             <>
-              We've sent a 6-digit verification code to
+              {t("auth.verifyCodeDesc")}
               {location.state?.email && <strong>{location.state.email}</strong>}
             </>
           )
         }
-        alertMessage={!isVerified ? statusMsg.text : ""}
+        alertMessage={alertMessage}
         alertType={statusMsg.type}
-        backLinkText="Back to Register"
-        backLinkTo={PathConstants.REGISTER}
+        backLinkText={
+          fromFlow === "reset-password"
+            ? t("auth.backToLogin")
+            : t("auth.backToRegister")
+        }
+        backLinkTo={
+          fromFlow === "reset-password"
+            ? PathConstants.LOGIN
+            : PathConstants.REGISTER
+        }
       >
         {isVerified ? (
           <CustomButton
-            title="Go to Login"
+            title={t("auth.goToLogin")}
             onClickFunction={() => navigate(PathConstants.LOGIN)}
             bgColor="#00a651"
           />
@@ -173,7 +177,7 @@ const VerificationPage = () => {
             <form onSubmit={handleVerify}>
               {!location.state?.email && (
                 <div className="email-fallback">
-                  <label htmlFor="verify-email">Email Address</label>
+                  <label htmlFor="verify-email">{t("auth.emailLabel")}</label>
                   <input
                     id="verify-email"
                     type="email"
@@ -185,13 +189,14 @@ const VerificationPage = () => {
                 </div>
               )}
 
-              <div className="otp-inputs" onPaste={handlePaste}>
+              <div className="otp-inputs" dir="ltr" onPaste={handlePaste}>
                 {otp.map((digit, index) => (
                   <input
                     key={index}
                     ref={(el) => (inputRefs.current[index] = el)}
                     type="text"
                     inputMode="numeric"
+                    autoComplete={index === 0 ? "one-time-code" : "off"}
                     maxLength={1}
                     value={digit}
                     onChange={(e) => handleOtpChange(index, e.target.value)}
@@ -203,7 +208,6 @@ const VerificationPage = () => {
               <CustomButton
                 type="submit"
                 disabled={loading || otp.join("").length < 6}
-                onClickFunction={handleVerify}
                 bgColor="#00a651"
                 title={
                   loading ? (
@@ -213,27 +217,27 @@ const VerificationPage = () => {
                         role="status"
                         aria-hidden="true"
                       ></span>
-                      <span>Verifying...</span>
+                      <span>{t("auth.verifying")}</span>
                     </>
                   ) : (
-                    "VERIFY EMAIL"
+                    t("auth.verifyBtn")
                   )
                 }
               />
             </form>
 
             <div className="resend-section">
-              Didn't receive the code?
+              {t("auth.didntReceive")}
               <button
                 type="button"
                 onClick={handleResend}
                 disabled={timer > 0 || resendLoading}
               >
                 {resendLoading
-                  ? "Sending..."
+                  ? t("auth.sending")
                   : timer > 0
-                  ? `Resend in ${timer}s`
-                  : "Resend Code"}
+                    ? t("auth.resendIn", { seconds: timer })
+                    : t("auth.resendCode")}
               </button>
             </div>
           </VerificationContentStyles>

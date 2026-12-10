@@ -1,5 +1,6 @@
 import React from "react";
 import { FiBox, FiClock } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
 import PathConstants from "../../../routes/pathConstants";
 import {
   SectionCard,
@@ -20,10 +21,12 @@ import {
 } from "./styles";
 
 const OrderHistory = ({ orders = [] }) => {
+  const { t } = useTranslation();
+
   return (
     <SectionCard>
       <CardHeader>
-        <CardTitle>Order History</CardTitle>
+        <CardTitle>{t("profile.ordersTitle")}</CardTitle>
       </CardHeader>
       {orders.length > 0 ? (
         <OrdersList>
@@ -51,10 +54,10 @@ const OrderHistory = ({ orders = [] }) => {
           ))}
         </OrdersList>
       ) : (
-        <EmptyOrders>You haven't placed any orders yet.</EmptyOrders>
+        <EmptyOrders>{t("profile.emptyOrders")}</EmptyOrders>
       )}
       <BrowseMoreButton to={PathConstants.PRODUCTS}>
-        Browse More Products
+        {t("profile.browseMore")}
       </BrowseMoreButton>
     </SectionCard>
   );

@@ -1,8 +1,10 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { updatePassword } from "../../../services/auth/auth.service";
 import { UpdatePasswordWrapper } from "./styles";
 
 const UpdatePassword = () => {
+  const { t } = useTranslation();
   const [form, setForm] = useState({ current: "", next: "", confirm: "" });
   const [message, setMessage] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -17,16 +19,16 @@ const UpdatePassword = () => {
     if (form.next.length < 8) {
       return setMessage({
         error: true,
-        text: "Password must be at least 8 characters",
+        key: "profile.passwordMin",
       });
     }
     if (form.next !== form.confirm) {
-      return setMessage({ error: true, text: "Passwords do not match" });
+      return setMessage({ error: true, key: "profile.passwordMismatch" });
     }
     if (form.next === form.current) {
       return setMessage({
         error: true,
-        text: "New password must be different",
+        key: "profile.passwordSame",
       });
     }
 
@@ -40,7 +42,8 @@ const UpdatePassword = () => {
     if ([200, 201, 204].includes(res?.status)) {
       setMessage({
         error: false,
-        text: res?.data?.message || "Password updated successfully",
+        key: "profile.passwordSuccess",
+        text: res?.data?.message || "",
       });
       setForm({ current: "", next: "", confirm: "" });
     } else {
@@ -48,19 +51,26 @@ const UpdatePassword = () => {
         res?.data?.message || res?.data?.error || `Status ${res?.status}`;
       setMessage({
         error: true,
-        text: `Could not update password: ${serverMsg}`,
+        key: "profile.passwordError",
+        serverMsg,
       });
     }
   };
 
+  const renderedMessage = message
+    ? message.serverMsg
+      ? `${t(message.key)}: ${message.serverMsg}`
+      : message.text || t(message.key)
+    : "";
+
   return (
     <UpdatePasswordWrapper $error={message?.error}>
-      <h3>Update Password</h3>
+      <h3>{t("profile.passwordTitle")}</h3>
       <form onSubmit={handleSubmit}>
         <input
           type="password"
           name="current"
-          placeholder="Current Password"
+          placeholder={t("profile.currentPassword")}
           value={form.current}
           onChange={handleChange}
           required
@@ -68,7 +78,7 @@ const UpdatePassword = () => {
         <input
           type="password"
           name="next"
-          placeholder="New Password"
+          placeholder={t("profile.newPassword")}
           value={form.next}
           onChange={handleChange}
           required
@@ -76,14 +86,14 @@ const UpdatePassword = () => {
         <input
           type="password"
           name="confirm"
-          placeholder="Confirm New Password"
+          placeholder={t("profile.confirmNewPassword")}
           value={form.confirm}
           onChange={handleChange}
           required
         />
-        {message && <p className="form-message">{message.text}</p>}
+        {renderedMessage && <p className="form-message">{renderedMessage}</p>}
         <button type="submit" disabled={saving}>
-          {saving ? "Saving..." : "Update Password"}
+          {saving ? t("common.saving") : t("profile.updatePasswordBtn")}
         </button>
       </form>
     </UpdatePasswordWrapper>

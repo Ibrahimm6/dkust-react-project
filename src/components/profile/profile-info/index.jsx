@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { FiUser, FiMail, FiPhone, FiMapPin, FiEdit2 } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
 import { ProfileInfoWrapper } from "./styles";
 
 const EditableField = ({
@@ -8,7 +9,7 @@ const EditableField = ({
   multiline = false,
   readOnly = false,
   required = false,
-  placeholder = "Click to add",
+  placeholder = "",
 }) => {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value || "");
@@ -91,10 +92,11 @@ const EditableField = ({
 };
 
 const ProfileInfo = ({ profile, onUpdateProfile }) => {
+  const { t } = useTranslation();
   const [isEditingAll, setIsEditingAll] = useState(false);
   const [formData, setFormData] = useState(profile);
   const [savingAll, setSavingAll] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [errorKey, setErrorKey] = useState("");
 
   useEffect(() => {
     setFormData(profile);
@@ -102,7 +104,7 @@ const ProfileInfo = ({ profile, onUpdateProfile }) => {
 
   const handleToggleEditAll = () => {
     setFormData(profile);
-    setErrorMsg("");
+    setErrorKey("");
     setIsEditingAll((prev) => !prev);
   };
 
@@ -114,12 +116,12 @@ const ProfileInfo = ({ profile, onUpdateProfile }) => {
   const handleSaveAll = async (e) => {
     e.preventDefault();
     if (!formData.fullName?.trim()) {
-      setErrorMsg("Full name is required.");
+      setErrorKey("profile.nameRequired");
       return;
     }
 
     setSavingAll(true);
-    setErrorMsg("");
+    setErrorKey("");
     const success = await onUpdateProfile({
       ...formData,
       fullName: formData.fullName.trim(),
@@ -132,19 +134,19 @@ const ProfileInfo = ({ profile, onUpdateProfile }) => {
     if (success) {
       setIsEditingAll(false);
     } else {
-      setErrorMsg("Failed to update profile. Please try again.");
+      setErrorKey("profile.updateError");
     }
   };
 
   const handleFieldSave = async (key, newValue) => {
-    setErrorMsg("");
+    setErrorKey("");
     const success = await onUpdateProfile({
       ...profile,
       [key]: newValue,
     });
 
     if (!success) {
-      setErrorMsg("Failed to update profile. Please try again.");
+      setErrorKey("profile.updateError");
     }
     return success;
   };
@@ -152,40 +154,40 @@ const ProfileInfo = ({ profile, onUpdateProfile }) => {
   const fields = [
     {
       key: "fullName",
-      label: "Full Name",
+      label: t("profile.fullName"),
       type: "text",
       icon: <FiUser size={16} />,
       required: true,
-      placeholder: "Click to add name",
+      placeholder: t("profile.addName"),
     },
     {
       key: "email",
-      label: "Email",
+      label: t("profile.email"),
       type: "email",
       icon: <FiMail size={16} />,
       readOnly: true,
-      placeholder: "No email",
+      placeholder: t("profile.noEmail"),
     },
     {
       key: "phone",
-      label: "Phone",
+      label: t("profile.phone"),
       type: "text",
       icon: <FiPhone size={16} />,
-      placeholder: "Click to add phone",
+      placeholder: t("profile.addPhone"),
     },
     {
       key: "location",
-      label: "Location",
+      label: t("profile.location"),
       type: "text",
       icon: <FiMapPin size={16} />,
-      placeholder: "Click to add location",
+      placeholder: t("profile.addLocation"),
     },
   ];
 
   return (
     <ProfileInfoWrapper>
       <div className="card-header">
-        <h3>Profile Info</h3>
+        <h3>{t("profile.infoTitle")}</h3>
         <button
           type="button"
           className="edit-btn"
@@ -193,7 +195,7 @@ const ProfileInfo = ({ profile, onUpdateProfile }) => {
           disabled={savingAll}
         >
           <FiEdit2 size={14} />
-          <span>{isEditingAll ? "Cancel" : "Edit"}</span>
+          <span>{isEditingAll ? t("common.cancel") : t("profile.edit")}</span>
         </button>
       </div>
 
@@ -215,7 +217,7 @@ const ProfileInfo = ({ profile, onUpdateProfile }) => {
           ))}
 
           <div className="form-group">
-            <label htmlFor="profile-bio">Bio</label>
+            <label htmlFor="profile-bio">{t("profile.bio")}</label>
             <textarea
               id="profile-bio"
               name="bio"
@@ -226,10 +228,10 @@ const ProfileInfo = ({ profile, onUpdateProfile }) => {
             />
           </div>
 
-          {errorMsg && <p className="status-msg">{errorMsg}</p>}
+          {errorKey && <p className="status-msg">{t(errorKey)}</p>}
 
           <button type="submit" className="save-btn" disabled={savingAll}>
-            {savingAll ? "Saving..." : "Save Changes"}
+            {savingAll ? t("common.saving") : t("common.saveChanges")}
           </button>
         </form>
       ) : (
@@ -253,16 +255,16 @@ const ProfileInfo = ({ profile, onUpdateProfile }) => {
           </div>
 
           <div className="bio-wrapper">
-            <span className="info-label">Bio</span>
+            <span className="info-label">{t("profile.bio")}</span>
             <EditableField
               value={profile.bio}
               multiline
-              placeholder="Click to add bio..."
+              placeholder={t("profile.addBio")}
               onSave={(val) => handleFieldSave("bio", val)}
             />
           </div>
 
-          {errorMsg && <p className="status-msg">{errorMsg}</p>}
+          {errorKey && <p className="status-msg">{t(errorKey)}</p>}
         </>
       )}
     </ProfileInfoWrapper>

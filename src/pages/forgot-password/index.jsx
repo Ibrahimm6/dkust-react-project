@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import AppTemplate from "../../components/app-template";
 import CustomButton from "../../components/common/custom-button";
 import InputComponent from "../../components/common/input-component";
@@ -10,59 +11,63 @@ import { forgotPassword } from "../../services/auth/auth.service";
 const ForgotPasswordPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [email, setEmail] = useState(location.state?.email || "");
   const [loading, setLoading] = useState(false);
-  const [statusMsg, setStatusMsg] = useState({ type: "", text: "" });
+  const [statusMsg, setStatusMsg] = useState({ type: "", key: "", text: "" });
 
   const handleSendCode = async (e) => {
     e.preventDefault();
-    if (!email) {
+    if (!email.trim()) {
       setStatusMsg({
         type: "danger",
-        text: "Please enter your email address.",
+        key: "auth.enterEmailError",
+        text: "",
       });
       return;
     }
 
     setLoading(true);
-    setStatusMsg({ type: "", text: "" });
+    setStatusMsg({ type: "", key: "", text: "" });
 
-    const response = await forgotPassword({ email });
+    const response = await forgotPassword({ email: email.trim() });
     setLoading(false);
 
     if (response.status === 200 || response.status === 201) {
       navigate(PathConstants.VERIFY, {
-        state: { email, fromFlow: "reset-password" },
+        state: { email: email.trim(), fromFlow: "reset-password" },
       });
     } else {
       setStatusMsg({
         type: "danger",
-        text:
-          response.data?.message ||
-          "Failed to send verification code. Please try again.",
+        key: "auth.sendCodeError",
+        text: response.data?.message || "",
       });
     }
   };
 
+  const alertMessage =
+    statusMsg.text || (statusMsg.key ? t(statusMsg.key) : "");
+
   return (
     <AppTemplate
-      pageTitle="Forgot Password"
+      pageTitle={t("auth.forgotPageTitle")}
       path={PathConstants.FORGOT_PASSWORD}
     >
       <AuthCard
         icon={<i className="fas fa-envelope-open-text"></i>}
-        title="Enter Your Email"
-        description="We will send a 6-digit verification code to your email address for verification."
-        alertMessage={statusMsg.text}
+        title={t("auth.enterEmailTitle")}
+        description={t("auth.enterEmailDesc")}
+        alertMessage={alertMessage}
         alertType={statusMsg.type}
-        backLinkText="Back to Login"
+        backLinkText={t("auth.backToLogin")}
         backLinkTo={PathConstants.LOGIN}
       >
         <form onSubmit={handleSendCode}>
           <InputComponent
             name="email"
-            fieldLabel="Email Address"
+            fieldLabel={t("auth.emailLabel")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
@@ -72,7 +77,6 @@ const ForgotPasswordPage = () => {
           <CustomButton
             type="submit"
             disabled={loading}
-            onClickFunction={handleSendCode}
             bgColor="#00a651"
             title={
               loading ? (
@@ -82,10 +86,10 @@ const ForgotPasswordPage = () => {
                     role="status"
                     aria-hidden="true"
                   ></span>
-                  <span>Sending...</span>
+                  <span>{t("auth.sending")}</span>
                 </>
               ) : (
-                "Send Code"
+                t("auth.sendCodeBtn")
               )
             }
           />

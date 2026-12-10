@@ -3,7 +3,7 @@ import { devicesBreakpoints } from "../../constants/Breakpoints";
 
 export const VerificationContentStyles = styled.div`
   .email-fallback {
-    text-align: left;
+    text-align: start;
     margin-bottom: 20px;
 
     label {
@@ -66,7 +66,7 @@ export const VerificationContentStyles = styled.div`
       font-weight: 700;
       cursor: pointer;
       padding: 0;
-      margin-left: 5px;
+      margin-inline-start: 5px;
       text-decoration: underline;
 
       &:disabled {
